@@ -106,9 +106,18 @@ class TestDeviceController:
         controller.enable_cooling()
         controller.enable_alarm()
         controller.enable_ventilation()
+
         controller.shutdown_all()
+
         states = controller.get_all_states()
-        assert all(not v for v in states.values())
+
+        # Обычные устройства выключены
+        assert states["fan_cooling"] is False
+        assert states["fan_ventilation"] is False
+
+        # Аварийная сигнализация остается активной
+        assert states["alarm_buzzer"] is True
+        assert states["alarm_led_red"] is True
 
     def test_unknown_device_raises(self, tmp_gpio):
         ctrl = DeviceController(tmp_gpio, PINS)

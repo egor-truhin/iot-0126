@@ -4,8 +4,6 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
-logs/*.log
-logs/*.log.*
 data/
 .env
 *.egg-info/

@@ -252,10 +252,20 @@ logs/
   errors.log     # Только WARNING и выше
 ```
 
+Временно исключил директорию логов из `.gitignore`, теперь можно посмотреть в файлах
+
 Пример строки лога:
 ```
 [2025-01-15 14:23:05] [CRITICAL] [THRESHOLD_BREACH] temperature_sensor: TEMPERATURE threshold breach: 37.42 celsius [CRITICAL] | data={'value': 37.42, 'unit': 'celsius', 'level': 'critical'}
 ```
+
+Скрины:
+- логи и эмуляция проинициализировались
+![img](img/logs_n_file-sensors.png)  
+  
+- в консоль тоже сыпет  
+![img](img/display_status_bash.png)  
+  ![img](img/display_status_docker_console.png)
 
 ---
 
@@ -272,3 +282,6 @@ pytest --tb=short                # краткий вывод ошибок
 - `test_sensors.py` — все датчики, SensorManager
 - `test_gpio.py` — FilesystemGPIO, DeviceController
 - `test_services.py` — AlertManager, StatsService
+
+Результаты:  
+![img](img/green_tests.png)
