@@ -1,0 +1,14 @@
+services:
+  monitor:
+    build: .
+    container_name: smart-server-room
+    stdin_open: true
+    tty: true
+    volumes:
+      # Сохранение логов вне контейнера
+      - ./logs:/app/logs
+      # Сохранение данных вне контейнера
+      - ./data:/app/data
+    environment:
+      - GPIO_EMULATION_PATH=/tmp/gpio_emulation
+    restart: unless-stopped

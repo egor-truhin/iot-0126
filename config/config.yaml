@@ -1,0 +1,127 @@
+# Конфигурационный файл системы
+
+system:
+  name: "Smart Server Room Monitor"
+  version: "1.0.0"
+
+  # Интервал опроса датчиков (в секундах), раз в указанное количество секунд система:
+  # - читает значения датчиков
+  # - анализирует состояние
+  # - выполняет автоматические действия
+  poll_interval: 5
+  log_level: "INFO"
+
+# Настройки датчиков
+sensors:
+  # Датчик температуры
+  temperature:
+    enabled: true
+    unit: "celsius"
+    # Пороговые значения температуры
+    thresholds:
+      warning: 28.0
+      critical: 35.0
+      emergency: 45.0
+    # Параметры эмуляции датчика
+    emulation:
+      base_value: 22.0
+      variance: 5.0 # Максимальное отклонение от базового значения
+
+  # Датчик влажности
+  humidity:
+    enabled: true
+    unit: "percent"
+    thresholds:
+      warning_low: 30.0
+      warning_high: 70.0
+      critical_high: 85.0
+    emulation:
+      base_value: 50.0
+      variance: 15.0
+
+  # Датчик дыма
+  smoke:
+    enabled: true
+    unit: "ppm"
+    thresholds:
+      warning: 50.0
+      critical: 150.0
+      emergency: 300.0
+    emulation:
+      base_value: 10.0
+      variance: 8.0
+
+  # Датчик вибрации
+  vibration:
+    enabled: true
+    unit: "g"
+    thresholds:
+      warning: 0.5
+      critical: 1.0
+    emulation:
+      base_value: 0.1
+      variance: 0.2
+
+  # Датчик состояния двери
+  door:
+    enabled: true
+    emulation:
+      # Вероятность открытия двери при каждом цикле проверки
+      # 0.05 = 5%
+      open_probability: 0.05
+
+# Настройки GPIO
+gpio:
+  # Назначение GPIO-пинов, используется BCM-нумерация Raspberry Pi (на плате)
+  pins:
+    fan_cooling: 17 # Система охлаждения
+    fan_ventilation: 27 # Вентиляция помещения
+    alarm_buzzer: 22 # Звуковая тревога
+    alarm_led_red: 23 # Красный индикатор аварии
+    alarm_led_yellow: 24 # Желтый индикатор предупреждения
+    backup_power: 25 # Резервное питание
+    lights: 12 # Освещение помещения
+
+  # Путь для эмуляции GPIO через файловую систему.
+  # Вместо реальных GPIO создаются файлы, содержащие состояние виртуальных пинов
+  emulation_path: "/tmp/gpio_emulation"
+
+# Настройки логирования
+logging:
+  directory: "logs" # Папка хранения логов
+  events_file: "events.log" # Файл основных событий системы
+  errors_file: "errors.log" # Файл ошибок
+  max_file_size_mb: 10 # Максимальный размер лог-файла в мегабайтах
+  backup_count: 5 # Количество резервных копий логов
+
+# Настройки уведомлений
+alerts:
+  # Задержка между одинаковыми уведомлениями, нужна чтобы система не спамила сообщениями
+  cooldown: 60
+  # Каналы отправки уведомлений
+  channels:
+    console: true
+    file: true
+
+# Правила автоматизации
+automation:
+  rules:
+    # Высокая температура
+    - name: "High Temperature - Start Cooling"
+      trigger: "temperature >= warning"
+      action: "enable_cooling"
+
+    # Критическая температура
+    - name: "Critical Temperature - Max Cooling + Alert"
+      trigger: "temperature >= critical"
+      action: "enable_max_cooling"
+
+    # Обнаружено задымление
+    - name: "Smoke Detected - Emergency"
+      trigger: "smoke >= warning"
+      action: "smoke_emergency"
+
+    # Возврат температуры в норму
+    - name: "Normal Temperature - Stop Cooling"
+      trigger: "temperature < warning"
+      action: "disable_cooling"
